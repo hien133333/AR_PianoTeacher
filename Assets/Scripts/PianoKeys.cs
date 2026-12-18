@@ -1,14 +1,17 @@
+using System;
 using UnityEngine;
 
 public class PianoKeys : MonoBehaviour
 {
     [Header("Bố cục (mét, theo toạ độ của ImageTarget)")]
-    public float startX = -0.1226f;   // tâm của phím đầu tiên
-    public float keyWidth = 0.0189f;  // bề rộng mỗi phím
-    public float zCenter = 0f;        // dịch lên/xuống theo chiều dọc marker
-    public float keyLength = 0.069f;  // chiều dài phím
+    public float startX = -0.1226f;
+    public float keyWidth = 0.0189f;
+    public float zCenter = 0f;
+    public float keyLength = 0.069f;
     public float keyThickness = 0.004f;
     public Color keyColor = new Color(0.2f, 0.7f, 1f, 0.35f);
+
+    public Action<int> OnKeyPressed;   // SongPlayer đăng ký vào đây
 
     static readonly float[] freqs = {
         261.63f, 293.66f, 329.63f, 349.23f, 392.00f, 440.00f, 493.88f,
@@ -25,7 +28,7 @@ public class PianoKeys : MonoBehaviour
         keys = new GameObject[freqs.Length];
         clips = new AudioClip[freqs.Length];
         flash = new float[freqs.Length];
-        Shader sh = Shader.Find("Sprites/Default"); // hỗ trợ độ trong suốt, dùng được cả URP lẫn Built-in
+        Shader sh = Shader.Find("Sprites/Default");
         for (int i = 0; i < freqs.Length; i++)
         {
             clips[i] = MakeTone(freqs[i], 0.6f);
@@ -39,14 +42,13 @@ public class PianoKeys : MonoBehaviour
 
     void Update()
     {
-        // Cập nhật bố cục mỗi khung hình để bạn chỉnh số ngay lúc Play
         for (int i = 0; i < keys.Length; i++)
         {
             var t = keys[i].transform;
             t.localPosition = new Vector3(startX + i * keyWidth, keyThickness / 2f, zCenter);
             t.localScale = new Vector3(keyWidth * 0.92f, keyThickness, keyLength);
             flash[i] = Mathf.Max(0, flash[i] - Time.deltaTime);
-            var c = keyColor;
+            Color c = keyColor;
             if (flash[i] > 0) c = new Color(1f, 0.8f, 0.2f, 0.8f);
             keys[i].GetComponent<Renderer>().material.color = c;
         }
@@ -58,8 +60,12 @@ public class PianoKeys : MonoBehaviour
             int i = int.Parse(hit.collider.name.Substring(4));
             src.PlayOneShot(clips[i]);
             flash[i] = 0.2f;
+            if (OnKeyPressed != null) OnKeyPressed(i);
         }
     }
+
+    public void Flash(int i) { if (i >= 0 && i < flash.Length) flash[i] = 0.2f; }
+    public AudioClip GetClip(int i) { return clips[i]; }
 
     AudioClip MakeTone(float freq, float seconds)
     {

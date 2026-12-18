@@ -348,7 +348,8 @@ GameObject:
   - component: {fileID: 2081056790}
   - component: {fileID: 2081056789}
   - component: {fileID: 2081056793}
-  - component: {fileID: 2081056792}
+  - component: {fileID: 2081056794}
+  - component: {fileID: 2081056795}
   m_Layer: 0
   m_Name: ImageTarget
   m_TagString: Untagged
@@ -426,7 +427,7 @@ MonoBehaviour:
   mMotionHint: 1
   mTrackingOptimization: 0
   mTrackingOptimizationNeedsUpgrade: 0
-  mPreview: {fileID: 2081056793}
+  mPreview: {fileID: 2081056795}
 --- !u!4 &2081056791
 Transform:
   m_ObjectHideFlags: 0
@@ -442,7 +443,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2081056792
+--- !u!114 &2081056793
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -451,16 +452,38 @@ MonoBehaviour:
   m_GameObject: {fileID: 2081056787}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1311ad7e9a75dba47955648760fb9de6, type: 3}
+  m_Script: {fileID: 11500000, guid: 8f68846f138b27b40b49331aa7f6541b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: '::'
+  m_EditorClassIdentifier: Assembly-CSharp::PianoKeys
   startX: -0.1226
   keyWidth: 0.0189
   zCenter: 0
   keyLength: 0.069
   keyThickness: 0.004
   keyColor: {r: 0.2, g: 0.7, b: 1, a: 0.35}
---- !u!114 &2081056793
+--- !u!114 &2081056794
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2081056787}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0708152a9cc735b458f6f5333113d040, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SongPlayer
+  speed: 0.03
+  fallTime: 2
+  countdown: 3
+  comeFromTop: 1
+  autoPlay: 1
+  perfectWindow: 0.1
+  goodWindow: 0.3
+  noteColor: {r: 0.1, g: 0.4, b: 1, a: 0.9}
+  keyboardShortcuts: 1
+  showDebugGUI: 0
+--- !u!114 &2081056795
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
