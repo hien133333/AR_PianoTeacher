@@ -56,12 +56,16 @@ public class PianoKeys : MonoBehaviour
         if (!Input.GetMouseButtonDown(0)) return;
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
         if (Physics.Raycast(ray, out RaycastHit hit) && hit.collider.name.StartsWith("Key_"))
-        {
-            int i = int.Parse(hit.collider.name.Substring(4));
-            src.PlayOneShot(clips[i]);
-            flash[i] = 0.2f;
-            if (OnKeyPressed != null) OnKeyPressed(i);
-        }
+            PressKey(int.Parse(hit.collider.name.Substring(4)));
+    }
+
+    // Bam phim so i: chuot hoac ngon tay deu goi ham nay
+    public void PressKey(int i)
+    {
+        if (clips == null || i < 0 || i >= clips.Length) return;
+        src.PlayOneShot(clips[i]);
+        flash[i] = 0.2f;
+        if (OnKeyPressed != null) OnKeyPressed(i);
     }
 
     public void Flash(int i) { if (i >= 0 && i < flash.Length) flash[i] = 0.2f; }
