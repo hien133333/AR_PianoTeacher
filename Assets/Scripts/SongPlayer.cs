@@ -28,6 +28,8 @@ public class SongPlayer : MonoBehaviour
     public string Message { get { return message; } }
     public bool IsPlaying { get { return state == State.Playing; } }
     public string SongTitle { get { return song != null ? song.title : ""; } }
+    public int Bpm { get { return song != null ? Mathf.RoundToInt(song.bpm) : 0; } }
+    public float TimeLeft { get { return state == State.Playing ? Mathf.Max(0f, lastEnd - Mathf.Max(0f, SongTime())) : 0f; } }
     public int CountdownLeft { get { return state == State.Playing ? Mathf.Max(0, Mathf.CeilToInt(-SongTime())) : 0; } }
 
     class NoteRun { public NoteEvent n; public float onset, length; public bool spawned, judged, flashed; public GameObject go; }
