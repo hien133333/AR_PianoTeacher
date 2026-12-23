@@ -13,6 +13,7 @@ public class GameManager : MonoBehaviour
     public GameObject levelsPanel;
     public GameObject playPanel;
     public GameObject resultPanel;
+    public GameObject guidePanel;           // man Huong dan (co the de trong)
 
     [Header("Game")]
     public SongPlayer player;               // SongPlayer tren ImageTarget
@@ -83,10 +84,12 @@ public class GameManager : MonoBehaviour
         if (levelsPanel) levelsPanel.SetActive(p == levelsPanel);
         if (playPanel) playPanel.SetActive(p == playPanel);
         if (resultPanel) resultPanel.SetActive(p == resultPanel);
+        if (guidePanel) guidePanel.SetActive(p == guidePanel);
     }
 
     // ===== Cac ham nay gan vao OnClick cua nut =====
     public void ShowHome() { if (player != null) player.StopSong(); Show(homePanel); }
+    public void ShowGuide() { if (player != null) player.StopSong(); Show(guidePanel); }
     public void ShowLevels() { if (player != null) player.StopSong(); Show(levelsPanel); }
     public void SetAutoPlay(bool value) { autoPlay = value; }
 

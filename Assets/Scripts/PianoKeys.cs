@@ -21,6 +21,8 @@ public class PianoKeys : MonoBehaviour
     AudioClip[] clips;
     float[] flash;
     AudioSource src;
+    Transform[] labels;
+    static readonly string[] KeyNames = { "C4","D4","E4","F4","G4","A4","B4","C5","D5","E5","F5","G5","A5","B5" };
 
     void Start()
     {
@@ -28,6 +30,7 @@ public class PianoKeys : MonoBehaviour
         keys = new GameObject[freqs.Length];
         clips = new AudioClip[freqs.Length];
         flash = new float[freqs.Length];
+        labels = new Transform[freqs.Length];
         Shader sh = Shader.Find("Sprites/Default");
         for (int i = 0; i < freqs.Length; i++)
         {
@@ -37,6 +40,19 @@ public class PianoKeys : MonoBehaviour
             k.transform.SetParent(transform, false);
             k.GetComponent<Renderer>().material = new Material(sh);
             keys[i] = k;
+            var lab = new GameObject("KeyLabel_" + i);
+            lab.transform.SetParent(transform, false);
+            var tm = lab.AddComponent<TMPro.TextMeshPro>();
+            tm.text = KeyNames[i];
+            tm.alignment = TMPro.TextAlignmentOptions.Center;
+            tm.fontStyle = TMPro.FontStyles.Bold;
+            tm.color = new Color(0.1f, 0.15f, 0.4f, 1f);
+            tm.fontSize = 36;
+            tm.ForceMeshUpdate();
+            float pw = Mathf.Max(tm.GetPreferredValues().x, 0.0001f);
+            lab.transform.localScale = Vector3.one * (keyWidth * 0.6f / pw);
+            lab.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            labels[i] = lab.transform;
         }
     }
 
@@ -47,6 +63,8 @@ public class PianoKeys : MonoBehaviour
             var t = keys[i].transform;
             t.localPosition = new Vector3(startX + i * keyWidth, keyThickness / 2f, zCenter);
             t.localScale = new Vector3(keyWidth * 0.92f, keyThickness, keyLength);
+            if (labels != null && labels[i] != null)
+                 labels[i].localPosition = new Vector3(startX + i * keyWidth, keyThickness * 1.3f, zCenter - keyLength * 0.32f);
             flash[i] = Mathf.Max(0, flash[i] - Time.deltaTime);
             Color c = keyColor;
             if (flash[i] > 0) c = new Color(1f, 0.8f, 0.2f, 0.8f);

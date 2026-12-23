@@ -45,6 +45,7 @@ public class SongPlayer : MonoBehaviour
     int poolIdx, score, hits, misses, wrong;
     Material noteMat;
     string message = "";
+    static readonly string[] KeyNames = { "C4","D4","E4","F4","G4","A4","B4","C5","D5","E5","F5","G5","A5","B5" };
 
     void Start()
     {
@@ -79,7 +80,7 @@ public class SongPlayer : MonoBehaviour
 
         float ts = SongTime();
         float s = comeFromTop ? 1f : -1f;
-        float hitZ = keys.zCenter + s * keys.keyLength / 2f;
+        float hitZ = keys.zCenter;
 
         foreach (var r in notes)
         {
@@ -112,6 +113,23 @@ public class SongPlayer : MonoBehaviour
         go.transform.localScale = new Vector3(keys.keyWidth * 0.8f, keys.keyThickness, r.length);
         go.GetComponent<Renderer>().sharedMaterial = noteMat;
         r.go = go;
+                // Nhãn tên phím nằm phẳng trên khối rơi
+        var lab = new GameObject("Label");
+        lab.transform.SetParent(go.transform, false);
+        var tm = lab.AddComponent<TMPro.TextMeshPro>();
+        int pi = Mathf.Clamp(r.n.p, 0, KeyNames.Length - 1);
+        tm.text = KeyNames[pi];
+        tm.alignment = TMPro.TextAlignmentOptions.Center;
+        tm.fontStyle = TMPro.FontStyles.Bold;
+        tm.color = Color.white;
+        tm.fontSize = 36;
+        tm.ForceMeshUpdate();
+        float pw = Mathf.Max(tm.GetPreferredValues().x, 0.0001f);
+        float k = keys.keyWidth * 0.7f / pw;          // thu cho vừa bề ngang phím
+        Vector3 ps = go.transform.localScale;          // bù tỉ lệ của khối cha
+        lab.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);   // nằm phẳng, hướng lên
+        lab.transform.localScale = new Vector3(k / ps.x, k / ps.z, k / ps.y);
+        lab.transform.localPosition = new Vector3(0f, 0.5f + keys.keyThickness * 0.3f / ps.y, 0f);
         if (autoPlay)
         {
             var a = pool[poolIdx++ % pool.Length];
@@ -152,27 +170,24 @@ public class SongPlayer : MonoBehaviour
     }
 
     void HandleKeyPress(int key)
-    {
-        if (state != State.Playing || autoPlay) return;
-        float ts = SongTime();
-        NoteRun best = null;
-        float bestDiff = 999f;
-        foreach (var r in notes)
-        {
-            if (r.judged || r.n.p != key) continue;
-            float diff = Mathf.Abs(r.onset - ts);
-            if (diff <= goodWindow && diff < bestDiff) { best = r; bestDiff = diff; }
-        }
-        if (best != null)
-        {
-            best.judged = true; hits++;
-            bool perfect = bestDiff <= perfectWindow;
-            score += perfect ? 100 : 50;
-            message = perfect ? "Perfect!" : "Good";
-        }
-        else { wrong++; message = "Sai phim"; }
-    }
+{
+    if (state != State.Playing || autoPlay) return;
+    float ts = SongTime();
 
+    // nốt sớm nhất chưa chấm của cả bài
+    NoteRun head = null;
+    foreach (var r in notes)
+        if (!r.judged && (head == null || r.onset < head.onset)) head = r;
+
+    if (head != null && head.n.p == key && Mathf.Abs(head.onset - ts) <= goodWindow)
+    {
+        head.judged = true; hits++;
+        bool perfect = Mathf.Abs(head.onset - ts) <= perfectWindow;
+        score += perfect ? 100 : 50;
+        message = perfect ? "Perfect!" : "Good";
+    }
+    else { wrong++; message = "Sai phim"; }
+}
     void OnGUI()
     {
         if (!showDebugGUI) return;
