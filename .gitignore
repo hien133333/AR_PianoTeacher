@@ -25,3 +25,4 @@
 *.unitypackage
 Assets/_Recovery/
 Assets/_Recovery.meta
+Assets/Resources/VuforiaConfiguration.asset
